@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wilmington Area Summer Concerts 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Sans+3:wght@400;600&display=swap');
+
+  :root {
+    --ink: #1a1a1a;
+    --accent: #c8410a;
+    --bg: #faf8f4;
+    --header-bg: #1a1a1a;
+    --stripe: #f0ede7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 11px;
+    padding: 20px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    text-align: center;
+    letter-spacing: 0.02em;
+    margin-bottom: 2px;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 10px;
+    color: #666;
+    margin-bottom: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .controls label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #555;
+    margin-right: 4px;
+  }
+
+  .controls select, .controls button {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 10px;
+    padding: 4px 10px;
+    border: 1px solid #bbb;
+    background: #fff;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+
+  .controls button {
+    background: var(--header-bg);
+    color: #fff;
+    border-color: var(--header-bg);
+    letter-spacing: 0.06em;
+  }
+
+  .controls button:hover { background: #333; }
+
+  .count {
+    font-size: 10px;
+    color: #888;
+    margin-left: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead tr {
+    background: var(--header-bg);
+    color: #fff;
+  }
+
+  thead th {
+    padding: 6px 8px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  thead th:hover { background: #333; }
+  thead th.sorted-asc::after { content: ' ▲'; font-size: 8px; }
+  thead th.sorted-desc::after { content: ' ▼'; font-size: 8px; }
+
+  tbody tr { border-bottom: 1px solid #ddd; }
+  tbody tr:nth-child(even) { background: var(--stripe); }
+  tbody tr:nth-child(odd) { background: #fff; }
+
+  tbody td {
+    padding: 4px 8px;
+    vertical-align: top;
+    line-height: 1.45;
+  }
+
+  .date-col { white-space: nowrap; width: 88px; }
+  .county-col { width: 100px; }
+  .venue-col { width: 150px; }
+  .act-col { }
+  .genre-col { width: 130px; color: #555; font-style: italic; }
+  .cost-col { width: 70px; text-align: center; }
+
+  .free { color: #2a7a2a; font-weight: 600; }
+  .ticketed { color: var(--accent); font-weight: 600; }
+
+  .venue-name { font-weight: 600; }
+  .venue-meta { font-size: 9px; color: #666; }
+
+  .badge {
+    display: inline-block;
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 1px 5px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+  .badge-nh { background: #dce8f5; color: #1a4a7a; }
+  .badge-br { background: #dff2e3; color: #1a5e2a; }
+  .badge-pe { background: #fdeede; color: #7a3a10; }
+
+  .no-results {
+    text-align: center;
+    padding: 30px;
+    color: #888;
+    font-style: italic;
+    display: none;
+  }
+
+  @media print {
+    .controls { display: none; }
+    body { padding: 10px; background: white; font-size: 10px; }
+    h1 { font-size: 20px; }
+    thead tr { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tbody tr:nth-child(even) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Wilmington Area Summer Concerts 2026</h1>
+<p class="subtitle">New Hanover &nbsp;·&nbsp; Brunswick County &nbsp;·&nbsp; Pender County &nbsp;·&nbsp; Source: StarNews / John Staton</p>
+
+<div class="controls">
+  <div>
+    <label>County:</label>
+    <select id="countyFilter">
+      <option value="all">All Counties</option>
+      <option value="New Hanover">New Hanover</option>
+      <option value="Brunswick">Brunswick</option>
+      <option value="Pender">Pender</option>
+    </select>
+  </div>
+  <div>
+    <label>Month:</label>
+    <select id="monthFilter">
+      <option value="all">All Months</option>
+      <option value="5">May</option>
+      <option value="6">June</option>
+      <option value="7">July</option>
+      <option value="8">August</option>
+      <option value="9">September</option>
+      <option value="10">October</option>
+    </select>
+  </div>
+  <button onclick="resetFilters()">Reset</button>
+  <span class="count" id="countLabel"></span>
+</div>
+
+<table id="concertTable">
+  <thead>
+    <tr>
+      <th class="date-col" data-col="date" onclick="sortTable(this)">Date</th>
+      <th class="county-col" data-col="county" onclick="sortTable(this)">County</th>
+      <th class="venue-col">Venue / Series</th>
+      <th class="act-col">Act</th>
+      <th class="genre-col">Genre</th>
+      <th class="cost-col">Cost</th>
+    </tr>
+  </thead>
+  <tbody id="tableBody"></tbody>
+</table>
+<div class="no-results" id="noResults">No concerts match your filters.</div>
+
+<p style="font-size:9px;color:#888;text-align:center;margin-top:16px;">Source: StarNews / John Staton · May 12, 2026 · Dates and lineups subject to change</p>
+
+<script>
+const concerts = [
+  {date:"2026-05-13",dateDisplay:"Wed May 13",county:"New Hanover",venue:"Jazz at the Mansion",venueMeta:"6:30 p.m. 2nd Wednesdays · Bellamy Mansion · Tickets at door 6 p.m.",act:"Darryl Murrill",genre:"Jazz",cost:"$25/$20/$15"},
+  {date:"2026-05-15",dateDisplay:"Fri May 15",county:"New Hanover",venue:"Free Concert Friday – Eagles' Dare",venueMeta:"Gates 5 p.m. · Opener 6:30 · Headliner 8 p.m. · Third & Red Cross Sts.",act:"The Conspiracy / Right on Early",genre:"Arena rock tribute",cost:"Free"},
+  {date:"2026-05-15",dateDisplay:"May 15–16",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Future Islands",genre:"",cost:"Ticketed"},
+  {date:"2026-05-15",dateDisplay:"Fri May 15",county:"New Hanover",venue:"Sunset Live Music Series – The Boatyard",venueMeta:"6–9 p.m. most Fri & Sat · 18 Harnett St. off Riverwalk · Bring a chair",act:"Various (see schedule)",genre:"",cost:"Free"},
+  {date:"2026-05-15",dateDisplay:"Fri May 15",county:"Pender",venue:"Hampstead Alive After Five",venueMeta:"6:30 p.m. Fridays · Kiwanis Park, Hampstead · No alcohol",act:"Carl Newton's Review",genre:"Soul, R&B",cost:"Free"},
+  {date:"2026-05-17",dateDisplay:"May 17",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Dark Star Orchestra",genre:"Grateful Dead tribute",cost:"Ticketed"},
+  {date:"2026-05-17",dateDisplay:"May 17",county:"New Hanover",venue:"Live Oak Bank Pavilion",venueMeta:"7,200-seat · Live Nation · Tickets required",act:"Earth, Wind & Fire",genre:"",cost:"Ticketed"},
+  {date:"2026-05-17",dateDisplay:"Sun May 17",county:"New Hanover",venue:"Kure Beach Boogie in the Park",venueMeta:"5–7 p.m. Sundays · Oceanfront Park, 105 Atlantic Ave., Kure Beach",act:"Frank Grant & The Feelin'",genre:"Soul, funk, rock",cost:"Free"},
+  {date:"2026-05-18",dateDisplay:"May 18–19",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Toy Factory Project",genre:"",cost:"Ticketed"},
+  {date:"2026-05-21",dateDisplay:"Thu May 21",county:"New Hanover",venue:"Cameron Art Museum Sunset Series",venueMeta:"7 p.m. Thursdays · By 'Boundless' sculpture",act:"Alexis Raeana",genre:"",cost:"$5 suggested"},
+  {date:"2026-05-21",dateDisplay:"Thu May 21",county:"Pender",venue:"Burgaw Summer on the Square",venueMeta:"6:30–8:30 p.m. Thursdays · Pender County Courthouse Square · 910-259-1330",act:"Taylor Bissette",genre:"Country",cost:"Free"},
+  {date:"2026-05-22",dateDisplay:"May 22",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"moe.",genre:"",cost:"Ticketed"},
+  {date:"2026-05-22",dateDisplay:"Fri May 22",county:"New Hanover",venue:"Free Concert Friday – Eagles' Dare",venueMeta:"Gates 5 p.m. · Opener 6:30 · Headliner 8 p.m. · Third & Red Cross Sts.",act:"Turtle Smash",genre:"Emo/pop-punk tribute",cost:"Free"},
+  {date:"2026-05-22",dateDisplay:"Fri May 22",county:"New Hanover",venue:"Carolina Beach Boardwalk Blast",venueMeta:"6:30–9:30 p.m. Thu (some Fri) · Carolina Beach Boardwalk · Fireworks 9 p.m.",act:"Beatlesesque",genre:"Beatles tribute",cost:"Free"},
+  {date:"2026-05-22",dateDisplay:"Thu May 22",county:"Brunswick",venue:"Oak Island 'Bands by the Beach'",venueMeta:"6:30–8:30 p.m. Fridays · Middleton Park Amphitheater",act:"Band of Oz",genre:"Beach",cost:"Free"},
+  {date:"2026-05-23",dateDisplay:"May 23",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Punch Brothers",genre:"",cost:"Ticketed"},
+  {date:"2026-05-23",dateDisplay:"May 23",county:"New Hanover",venue:"Live Oak Bank Pavilion",venueMeta:"7,200-seat · Live Nation · Tickets required",act:"Iration",genre:"",cost:"Ticketed"},
+  {date:"2026-05-24",dateDisplay:"May 24",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Loud Music Co.",genre:"",cost:"Ticketed"},
+  {date:"2026-05-24",dateDisplay:"Sun May 24",county:"Brunswick",venue:"Holden Beach Concert Series",venueMeta:"6:30–8 p.m. Sundays · Bridgeview Park · 910-842-6488",act:"Special Occasion Band",genre:"",cost:"Free"},
+  {date:"2026-05-24",dateDisplay:"Sun May 24",county:"Brunswick",venue:"Ocean Isle Beach Summer Concerts",venueMeta:"6:30 p.m. Fridays · Town Center Park, 11 E. Second St., OIB",act:"The Entertainers",genre:"",cost:"Free"},
+  {date:"2026-05-26",dateDisplay:"Tue May 26",county:"Pender",venue:"Topsail Sounds Concert Series",venueMeta:"6:30–8:30 p.m. Tuesdays · Topsail Beach Town Center, 624 S. Anderson Blvd.",act:"Southern Roots",genre:"",cost:"Free"},
+  {date:"2026-05-27",dateDisplay:"Wed May 27",county:"Brunswick",venue:"Sunset Beach 'Sound Waves'",venueMeta:"6–8 p.m. Wednesdays · Sunset Beach Town Park, 206 Sunset Blvd.",act:"Julio & The Saltines",genre:"",cost:"Free"},
+  {date:"2026-05-28",dateDisplay:"Wed May 28",county:"New Hanover",venue:"Carolina Beach Boardwalk Blast",venueMeta:"6:30–9:30 p.m. Thu (some Fri) · Carolina Beach Boardwalk · Fireworks 9 p.m.",act:"Petty Mac Revue",genre:"Tom Petty/Fleetwood Mac tribute",cost:"Free"},
+  {date:"2026-05-28",dateDisplay:"Thu May 28",county:"New Hanover",venue:"Ocean Grill & Tiki Bar",venueMeta:"7–9 p.m. Thursdays · Carolina Beach · Former Center Pier",act:"Entrez Vous",genre:"Indie pop",cost:"Free"},
+  {date:"2026-05-28",dateDisplay:"Thu May 28",county:"Brunswick",venue:"Southport Concert Series",venueMeta:"6–8 p.m. Thursdays · Franklin Square Park downtown · Food trucks",act:"Cliff Wheeler Band",genre:"Country",cost:"Free"},
+  {date:"2026-05-29",dateDisplay:"Fri May 29",county:"New Hanover",venue:"Free Concert Friday – Eagles' Dare",venueMeta:"Gates 5 p.m. · Opener 6:30 · Headliner 8 p.m. · Third & Red Cross Sts.",act:"Shoot to Thrill / Shay's Rebellion",genre:"All-female AC/DC tribute",cost:"Free"},
+  {date:"2026-05-29",dateDisplay:"Fri May 29",county:"Brunswick",venue:"Oak Island 'Bands by the Beach'",venueMeta:"6:30–8:30 p.m. Fridays · Middleton Park Amphitheater",act:"The Salty Dawgs",genre:"",cost:"Free"},
+  {date:"2026-05-29",dateDisplay:"Fri May 29",county:"Pender",venue:"Hampstead Alive After Five",venueMeta:"6:30 p.m. Fridays · Kiwanis Park, Hampstead · No alcohol",act:"The I-42 Band",genre:"",cost:"Free"},
+  {date:"2026-05-31",dateDisplay:"Sun May 31",county:"Brunswick",venue:"Holden Beach Concert Series",venueMeta:"6:30–8 p.m. Sundays · Bridgeview Park",act:"Gary Lowder and Smokin' Hot",genre:"",cost:"Free"},
+  {date:"2026-06-01",dateDisplay:"Jun 1",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Echo & The Bunnymen",genre:"",cost:"Ticketed"},
+  {date:"2026-06-02",dateDisplay:"Jun 2",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"49 Winchester",genre:"",cost:"Ticketed"},
+  {date:"2026-06-02",dateDisplay:"Tue Jun 2",county:"Brunswick",venue:"Calabash Summer Concert Series",venueMeta:"6–8:30 p.m. Tuesdays · Calabash Town Park, 868 Persimmon Rd.",act:"Too Much Sylvia",genre:"Beach",cost:"Free"},
+  {date:"2026-06-03",dateDisplay:"Wed Jun 3",county:"Brunswick",venue:"Sunset Beach 'Sound Waves'",venueMeta:"6–8 p.m. Wednesdays · Sunset Beach Town Park",act:"Band of Oz",genre:"",cost:"Free"},
+  {date:"2026-06-04",dateDisplay:"Thu Jun 4",county:"New Hanover",venue:"Carolina Beach Boardwalk Blast",venueMeta:"6:30–9:30 p.m. Thu (some Fri) · Carolina Beach Boardwalk · Fireworks 9 p.m.",act:"Dubtown Cosmonauts",genre:"Jam",cost:"Free"},
+  {date:"2026-06-04",dateDisplay:"Thu Jun 4",county:"New Hanover",venue:"Ocean Grill & Tiki Bar",venueMeta:"7–9 p.m. Thursdays · Carolina Beach · Former Center Pier",act:"Glyders",genre:"Indie rock",cost:"Free"},
+  {date:"2026-06-04",dateDisplay:"Thu Jun 4",county:"Brunswick",venue:"Southport Concert Series",venueMeta:"6–8 p.m. Thursdays · Franklin Square Park downtown",act:"Motomojo",genre:"Rock",cost:"Free"},
+  {date:"2026-06-04",dateDisplay:"Thu Jun 4",county:"Pender",venue:"Burgaw Summer on the Square",venueMeta:"6:30–8:30 p.m. Thursdays · Pender County Courthouse Square",act:"Thirsty Horses",genre:"Variety",cost:"Free"},
+  {date:"2026-06-05",dateDisplay:"Fri Jun 5",county:"New Hanover",venue:"Airlie Gardens Concert Series",venueMeta:"6–8 p.m. Fridays · Parking at NE Library w/ free shuttle",act:"reSoul",genre:"Dance, party",cost:"$10/$3 kids"},
+  {date:"2026-06-05",dateDisplay:"Fri Jun 5",county:"New Hanover",venue:"Free Concert Friday – Eagles' Dare",venueMeta:"Gates 5 p.m. · Opener 6:30 · Headliner 8 p.m. · Third & Red Cross Sts.",act:"Mocktallica / To Begin Anew",genre:"Metallica tribute",cost:"Free"},
+  {date:"2026-06-05",dateDisplay:"Fri Jun 5 – Sat Jun 6",county:"New Hanover",venue:"Carolina Beach Music Festival (40th)",venueMeta:"Jun 5: 6:30 p.m. Boardwalk Gazebo · Jun 6: 10 a.m.–5 p.m. on the strand",act:"The Tams, Band of Oz, Jim Quick & Coastline; Hair Trigger (opener Jun 5)",genre:"Beach music",cost:"$35 adv / $40 DOS"},
+  {date:"2026-06-05",dateDisplay:"Fri Jun 5",county:"Brunswick",venue:"Ocean Isle Beach Summer Concerts",venueMeta:"6:30 p.m. Fridays · Town Center Park, 11 E. Second St., OIB",act:"Shine",genre:"",cost:"Free"},
+  {date:"2026-06-05",dateDisplay:"Fri Jun 5",county:"Brunswick",venue:"Oak Island 'Bands by the Beach'",venueMeta:"6:30–8:30 p.m. Fridays · Middleton Park Amphitheater",act:"Christine Martinez Band",genre:"",cost:"Free"},
+  {date:"2026-06-07",dateDisplay:"Sun Jun 7",county:"New Hanover",venue:"Kure Beach Boogie in the Park",venueMeta:"5–7 p.m. Sundays · Oceanfront Park, 105 Atlantic Ave., Kure Beach",act:"Machine Gun",genre:"Rock",cost:"Free"},
+  {date:"2026-06-07",dateDisplay:"Sun Jun 7",county:"Brunswick",venue:"Holden Beach Concert Series",venueMeta:"6:30–8 p.m. Sundays · Bridgeview Park",act:"Jim Quick and Coastline",genre:"Beach, swamp soul",cost:"Free"},
+  {date:"2026-06-08",dateDisplay:"Jun 8",county:"New Hanover",venue:"Live Oak Bank Pavilion",venueMeta:"7,200-seat · Live Nation · Tickets required",act:"Jelly Roll",genre:"",cost:"Ticketed"},
+  {date:"2026-06-09",dateDisplay:"Jun 9",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Modest Mouse",genre:"",cost:"Ticketed"},
+  {date:"2026-06-10",dateDisplay:"Wed Jun 10",county:"New Hanover",venue:"Jazz at the Mansion",venueMeta:"6:30 p.m. 2nd Wednesdays · Bellamy Mansion · Tickets at door 6 p.m.",act:"El Jaye Johnson Quartet",genre:"Jazz",cost:"$25/$20/$15"},
+  {date:"2026-06-10",dateDisplay:"Fri Jun 10",county:"New Hanover",venue:"Airlie Gardens Concert Series",venueMeta:"6–8 p.m. Fridays · Parking at NE Library w/ free shuttle",act:"Motel Soap",genre:"Rock covers",cost:"$10/$3 kids"},
+  {date:"2026-06-10",dateDisplay:"Wed Jun 10",county:"Brunswick",venue:"Sunset Beach 'Sound Waves'",venueMeta:"6–8 p.m. Wednesdays · Sunset Beach Town Park",act:"The Macdaddys",genre:"",cost:"Free"},
+  {date:"2026-06-11",dateDisplay:"Thu Jun 11",county:"New Hanover",venue:"Carolina Beach Boardwalk Blast",venueMeta:"6:30–9:30 p.m. Thu (some Fri) · Carolina Beach Boardwalk · Fireworks 9 p.m.",act:"Shoot to Thrill",genre:"All-female AC/DC tribute",cost:"Free"},
+  {date:"2026-06-11",dateDisplay:"Jun 11",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Wyatt Flores",genre:"",cost:"Ticketed"},
+  {date:"2026-06-11",dateDisplay:"Thu Jun 11",county:"New Hanover",venue:"Ocean Grill & Tiki Bar",venueMeta:"7–9 p.m. Thursdays · Carolina Beach · Former Center Pier",act:"Skylar Gudasz / Jake Xerxes Fussell",genre:"Indie",cost:"Free"},
+  {date:"2026-06-11",dateDisplay:"Thu Jun 11",county:"New Hanover",venue:"WECT Sounds of Summer",venueMeta:"6–8 p.m. Thursdays · Wrightsville Beach Park · No alcohol",act:"No Regretz",genre:"",cost:"Free"},
+  {date:"2026-06-11",dateDisplay:"Thu Jun 11",county:"Brunswick",venue:"Southport Concert Series",venueMeta:"6–8 p.m. Thursdays · Franklin Square Park downtown",act:"TBA",genre:"",cost:"Free"},
+  {date:"2026-06-12",dateDisplay:"Jun 12",county:"New Hanover",venue:"Live Oak Bank Pavilion",venueMeta:"7,200-seat · Live Nation · Tickets required",act:"Lauren Daigle",genre:"",cost:"Ticketed"},
+  {date:"2026-06-12",dateDisplay:"Fri Jun 12",county:"New Hanover",venue:"Free Concert Friday – Eagles' Dare",venueMeta:"Gates 5 p.m. · Opener 6:30 · Headliner 8 p.m. · Third & Red Cross Sts.",act:"Bad Romance / Lady Die",genre:"Lady Gaga tribute",cost:"Free"},
+  {date:"2026-06-12",dateDisplay:"Fri Jun 12",county:"Brunswick",venue:"Oak Island 'Bands by the Beach'",venueMeta:"6:30–8:30 p.m. Fridays · Middleton Park Amphitheater",act:"The Catalinas",genre:"",cost:"Free"},
+  {date:"2026-06-12",dateDisplay:"Fri Jun 12",county:"Brunswick",venue:"Ocean Isle Beach Summer Concerts",venueMeta:"6:30 p.m. Fridays · Town Center Park, 11 E. Second St., OIB",act:"Continental Divide",genre:"",cost:"Free"},
+  {date:"2026-06-12",dateDisplay:"Fri Jun 12",county:"Pender",venue:"Hampstead Alive After Five",venueMeta:"6:30 p.m. Fridays · Kiwanis Park, Hampstead · No alcohol",act:"Heart Stop",genre:"",cost:"Free"},
+  {date:"2026-06-13",dateDisplay:"Jun 13",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Big Something",genre:"",cost:"Ticketed"},
+  {date:"2026-06-14",dateDisplay:"Sun Jun 14",county:"Brunswick",venue:"Holden Beach Concert Series",venueMeta:"6:30–8 p.m. Sundays · Bridgeview Park",act:"The Embers feat. Craig Woolard",genre:"",cost:"Free"},
+  {date:"2026-06-16",dateDisplay:"Tue Jun 16",county:"Brunswick",venue:"Calabash Summer Concert Series",venueMeta:"6–8:30 p.m. Tuesdays · Calabash Town Park",act:"The Rivermist Band",genre:"",cost:"Free"},
+  {date:"2026-06-17",dateDisplay:"Wed Jun 17",county:"Brunswick",venue:"Sunset Beach 'Sound Waves'",venueMeta:"6–8 p.m. Wednesdays · Sunset Beach Town Park",act:"JB & The Get Down Browns",genre:"",cost:"Free"},
+  {date:"2026-06-18",dateDisplay:"Thu Jun 18",county:"New Hanover",venue:"Carolina Beach Boardwalk Blast",venueMeta:"6:30–9:30 p.m. Thu (some Fri) · Carolina Beach Boardwalk · Fireworks 9 p.m.",act:"No Regretz",genre:"Blues, rock",cost:"Free"},
+  {date:"2026-06-18",dateDisplay:"Jun 18",county:"New Hanover",venue:"Live Oak Bank Pavilion",venueMeta:"7,200-seat · Live Nation · Tickets required",act:"Lord Huron",genre:"",cost:"Ticketed"},
+  {date:"2026-06-18",dateDisplay:"Thu Jun 18",county:"New Hanover",venue:"Ocean Grill & Tiki Bar",venueMeta:"7–9 p.m. Thursdays · Carolina Beach · Former Center Pier",act:"Tercel",genre:"Punk",cost:"Free"},
+  {date:"2026-06-18",dateDisplay:"Thu Jun 18",county:"New Hanover",venue:"WECT Sounds of Summer",venueMeta:"6–8 p.m. Thursdays · Wrightsville Beach Park · No alcohol",act:"Overtyme Band",genre:"",cost:"Free"},
+  {date:"2026-06-18",dateDisplay:"Thu Jun 18",county:"Brunswick",venue:"Southport Concert Series",venueMeta:"6–8 p.m. Thursdays · Franklin Square Park downtown",act:"Krispee Biscuits",genre:"Electronic",cost:"Free"},
+  {date:"2026-06-18",dateDisplay:"Thu Jun 18",county:"Pender",venue:"Burgaw Summer on the Square",venueMeta:"6:30–8:30 p.m. Thursdays · Pender County Courthouse Square",act:"The Retros",genre:"Oldies",cost:"Free"},
+  {date:"2026-06-19",dateDisplay:"Fri Jun 19",county:"New Hanover",venue:"Airlie Gardens Concert Series",venueMeta:"6–8 p.m. Fridays · Parking at NE Library w/ free shuttle",act:"Jack Jack 180",genre:"Pop, rock covers",cost:"$10/$3 kids"},
+  {date:"2026-06-19",dateDisplay:"Jun 19",county:"New Hanover",venue:"Live Oak Bank Pavilion",venueMeta:"7,200-seat · Live Nation · Tickets required",act:"Darius Rucker",genre:"",cost:"Ticketed"},
+  {date:"2026-06-19",dateDisplay:"Fri Jun 19",county:"New Hanover",venue:"Free Concert Friday – Eagles' Dare",venueMeta:"Gates 5 p.m. · Opener 6:30 · Headliner 8 p.m. · Third & Red Cross Sts.",act:"The Petty Thieves / Tercel",genre:"Tom Petty tribute",cost:"Free"},
+  {date:"2026-06-19",dateDisplay:"Fri Jun 19",county:"Brunswick",venue:"Oak Island 'Bands by the Beach'",venueMeta:"6:30–8:30 p.m. Fridays · Middleton Park Amphitheater",act:"Julio & The Saltines",genre:"",cost:"Free"},
+  {date:"2026-06-19",dateDisplay:"Fri Jun 19",county:"Brunswick",venue:"Ocean Isle Beach Summer Concerts",venueMeta:"6:30 p.m. Fridays · Town Center Park, 11 E. Second St., OIB",act:"North Tower",genre:"",cost:"Free"},
+  {date:"2026-06-21",dateDisplay:"Sun Jun 21",county:"New Hanover",venue:"Kure Beach Boogie in the Park",venueMeta:"5–7 p.m. Sundays · Oceanfront Park, 105 Atlantic Ave., Kure Beach",act:"Bacon Grease",genre:"Variety",cost:"Free"},
+  {date:"2026-06-21",dateDisplay:"Sun Jun 21",county:"Brunswick",venue:"Holden Beach Concert Series",venueMeta:"6:30–8 p.m. Sundays · Bridgeview Park",act:"Carolina Kool",genre:"",cost:"Free"},
+  {date:"2026-06-23",dateDisplay:"Tue Jun 23",county:"Brunswick",venue:"Calabash Summer Concert Series",venueMeta:"6–8:30 p.m. Tuesdays · Calabash Town Park",act:"Jim Quick and Coastline",genre:"Beach, swamp soul",cost:"Free"},
+  {date:"2026-06-23",dateDisplay:"Tue Jun 23",county:"Pender",venue:"Topsail Sounds Concert Series",venueMeta:"6:30–8:30 p.m. Tuesdays · Topsail Beach Town Center",act:"Lobstah Shack",genre:"",cost:"Free"},
+  {date:"2026-06-24",dateDisplay:"Wed Jun 24",county:"Brunswick",venue:"Sunset Beach 'Sound Waves'",venueMeta:"6–8 p.m. Wednesdays · Sunset Beach Town Park",act:"The Switch",genre:"",cost:"Free"},
+  {date:"2026-06-25",dateDisplay:"Thu Jun 25",county:"New Hanover",venue:"Carolina Beach Boardwalk Blast",venueMeta:"6:30–9:30 p.m. Thu (some Fri) · Carolina Beach Boardwalk · Fireworks 9 p.m.",act:"Spare Change",genre:"Party rock",cost:"Free"},
+  {date:"2026-06-25",dateDisplay:"Thu Jun 25",county:"New Hanover",venue:"Ocean Grill & Tiki Bar",venueMeta:"7–9 p.m. Thursdays · Carolina Beach · Former Center Pier",act:"The Shoaldiggers",genre:"Roots",cost:"Free"},
+  {date:"2026-06-25",dateDisplay:"Thu Jun 25",county:"New Hanover",venue:"WECT Sounds of Summer",venueMeta:"6–8 p.m. Thursdays · Wrightsville Beach Park · No alcohol",act:"Machine Gun",genre:"Rock",cost:"Free"},
+  {date:"2026-06-25",dateDisplay:"Thu Jun 25",county:"Brunswick",venue:"Southport Concert Series",venueMeta:"6–8 p.m. Thursdays · Franklin Square Park downtown",act:"Gary & Linda Scalfani",genre:"Acoustic",cost:"Free"},
+  {date:"2026-06-26",dateDisplay:"Jun 26",county:"New Hanover",venue:"Live Oak Bank Pavilion",venueMeta:"7,200-seat · Live Nation · Tickets required",act:"Ella Langley",genre:"",cost:"Ticketed"},
+  {date:"2026-06-26",dateDisplay:"Fri Jun 26",county:"New Hanover",venue:"Free Concert Friday – Eagles' Dare",venueMeta:"Gates 5 p.m. · Opener 6:30 · Headliner 8 p.m. · Third & Red Cross Sts.",act:"Big Ol Truck / Southern Touch Band",genre:"Toby Keith tribute",cost:"Free"},
+  {date:"2026-06-26",dateDisplay:"Fri Jun 26",county:"Brunswick",venue:"Ocean Isle Beach Summer Concerts",venueMeta:"6:30 p.m. Fridays · Town Center Park, 11 E. Second St., OIB",act:"Gary Lowder & Smokin' Hot",genre:"",cost:"Free"},
+  {date:"2026-06-26",dateDisplay:"Fri Jun 26",county:"Brunswick",venue:"Oak Island 'Bands by the Beach'",venueMeta:"6:30–8:30 p.m. Fridays · Middleton Park Amphitheater",act:"Too Much Sylvia",genre:"Beach",cost:"Free"},
+  {date:"2026-06-26",dateDisplay:"Fri Jun 26",county:"Pender",venue:"Hampstead Alive After Five",venueMeta:"6:30 p.m. Fridays · Kiwanis Park, Hampstead · No alcohol",act:"The Pink Slips",genre:"Variety",cost:"Free"},
+  {date:"2026-06-26",dateDisplay:"Fri Jun 26",county:"Pender",venue:"Meet Me At Sound – Surf City",venueMeta:"7–9 p.m. · Soundside Park · Food trucks & local beer",act:"The Clamslammers",genre:"",cost:"Free"},
+  {date:"2026-06-28",dateDisplay:"Sun Jun 28",county:"Brunswick",venue:"Holden Beach Concert Series",venueMeta:"6:30–8 p.m. Sundays · Bridgeview Park",act:"The Extraordinaires",genre:"",cost:"Free"},
+  {date:"2026-06-30",dateDisplay:"Tue Jun 30",county:"Brunswick",venue:"Calabash Summer Concert Series",venueMeta:"6–8:30 p.m. Tuesdays · Calabash Town Park",act:"The Extraordinaires",genre:"",cost:"Free"},
+  {date:"2026-07-01",dateDisplay:"Wed Jul 1",county:"Brunswick",venue:"Sunset Beach 'Sound Waves'",venueMeta:"6–8 p.m. Wednesdays · Sunset Beach Town Park",act:"Gimme Back My Skynyrd",genre:"",cost:"Free"},
+  {date:"2026-07-01",dateDisplay:"Wed Jul 1",county:"Brunswick",venue:"Oak Island 'Bands by the Beach'",venueMeta:"6:30–8:30 p.m. Fridays (exceptions noted) · Middleton Park Amphitheater",act:"The Extraordinaires",genre:"",cost:"Free"},
+  {date:"2026-07-01",dateDisplay:"Wed Jul 1",county:"Brunswick",venue:"Ocean Isle Beach Summer Concerts",venueMeta:"6:30 p.m. Fridays · Town Center Park, 11 E. Second St., OIB",act:"Chocolate Chip & Company",genre:"",cost:"Free"},
+  {date:"2026-07-02",dateDisplay:"Thu Jul 2",county:"New Hanover",venue:"WECT Sounds of Summer",venueMeta:"6–8 p.m. Thursdays · Wrightsville Beach Park · No alcohol",act:"Southern Trouble",genre:"Country, rock",cost:"Free"},
+  {date:"2026-07-02",dateDisplay:"Thu Jul 2",county:"Brunswick",venue:"Shallotte Summer Concert Series",venueMeta:"7–9 p.m. Thursdays · Mulberry Park, 123 Mulberry St., Shallotte",act:"Chocolate Chip & Company",genre:"",cost:"Varies"},
+  {date:"2026-07-02",dateDisplay:"Thu Jul 2",county:"Pender",venue:"Burgaw Summer on the Square",venueMeta:"6:30–8:30 p.m. Thursdays · Pender County Courthouse Square",act:"The Pink Slips",genre:"Variety",cost:"Free"},
+  {date:"2026-07-03",dateDisplay:"Fri Jul 3",county:"New Hanover",venue:"Airlie Gardens Concert Series",venueMeta:"6–8 p.m. Fridays · Parking at NE Library w/ free shuttle",act:"The Cruise Brothers",genre:"Beach, country, rock",cost:"$10/$3 kids"},
+  {date:"2026-07-03",dateDisplay:"Fri Jul 3",county:"New Hanover",venue:"Free Concert Friday – Eagles' Dare",venueMeta:"Gates 5 p.m. · Opener 6:30 · Headliner 8 p.m. · Third & Red Cross Sts.",act:"Make Yourself / Are You In?",genre:"Incubus tribute",cost:"Free"},
+  {date:"2026-07-03",dateDisplay:"Fri Jul 3",county:"New Hanover",venue:"Carolina Beach Boardwalk Blast",venueMeta:"6:30–9:30 p.m. Thu (some Fri) · Carolina Beach Boardwalk · Fireworks 9 p.m.",act:"Carl Newton's Review",genre:"R&B, soul",cost:"Free"},
+  {date:"2026-07-03",dateDisplay:"Fri Jul 3",county:"Brunswick",venue:"Sunset Beach 'Sound Waves'",venueMeta:"6–8 p.m. Wed (exceptions noted) · Sunset Beach Town Park",act:"Rivermist",genre:"",cost:"Free"},
+  {date:"2026-07-05",dateDisplay:"Sun Jul 5",county:"Brunswick",venue:"Holden Beach Concert Series",venueMeta:"6:30–8 p.m. Sundays · Bridgeview Park",act:"The Tams",genre:"Beach",cost:"Free"},
+  {date:"2026-07-07",dateDisplay:"Tue Jul 7",county:"Brunswick",venue:"Calabash Summer Concert Series",venueMeta:"6–8:30 p.m. Tuesdays · Calabash Town Park",act:"The Main Event Band",genre:"",cost:"Free"},
+  {date:"2026-07-08",dateDisplay:"Wed Jul 8",county:"New Hanover",venue:"Jazz at the Mansion",venueMeta:"6:30 p.m. 2nd Wednesdays · Bellamy Mansion · Tickets at door 6 p.m.",act:"Crescent Moon",genre:"Jazz",cost:"$25/$20/$15"},
+  {date:"2026-07-08",dateDisplay:"Wed Jul 8",county:"Brunswick",venue:"Sunset Beach 'Sound Waves'",venueMeta:"6–8 p.m. Wednesdays · Sunset Beach Town Park",act:"Chocolate Chip & Co.",genre:"",cost:"Free"},
+  {date:"2026-07-09",dateDisplay:"Jul 9",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Blackberry Smoke",genre:"",cost:"Ticketed"},
+  {date:"2026-07-09",dateDisplay:"Thu Jul 9",county:"New Hanover",venue:"Carolina Beach Boardwalk Blast",venueMeta:"6:30–9:30 p.m. Thu (some Fri) · Carolina Beach Boardwalk · Fireworks 9 p.m.",act:"The Cruise Brothers",genre:"Beach, country, rock",cost:"Free"},
+  {date:"2026-07-09",dateDisplay:"Thu Jul 9",county:"New Hanover",venue:"Ocean Grill & Tiki Bar",venueMeta:"7–9 p.m. Thursdays · Carolina Beach · Former Center Pier",act:"Claymore",genre:"Alt-rock",cost:"Free"},
+  {date:"2026-07-09",dateDisplay:"Thu Jul 9",county:"New Hanover",venue:"WECT Sounds of Summer",venueMeta:"6–8 p.m. Thursdays · Wrightsville Beach Park · No alcohol",act:"ReSoul Band",genre:"R&B, rock",cost:"Free"},
+  {date:"2026-07-09",dateDisplay:"Thu Jul 9",county:"Brunswick",venue:"Shallotte Summer Concert Series",venueMeta:"7–9 p.m. Thursdays · Mulberry Park, Shallotte",act:"Catalinas",genre:"",cost:"Varies"},
+  {date:"2026-07-09",dateDisplay:"Thu Jul 9",county:"Brunswick",venue:"Southport Concert Series",venueMeta:"6–8 p.m. Thursdays · Franklin Square Park downtown",act:"The Dust Parade",genre:"Jazz, blues",cost:"Free"},
+  {date:"2026-07-10",dateDisplay:"Jul 10",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Matt Maeson",genre:"",cost:"Ticketed"},
+  {date:"2026-07-10",dateDisplay:"Fri Jul 10",county:"New Hanover",venue:"Free Concert Friday – Eagles' Dare",venueMeta:"Gates 5 p.m. · Opener 6:30 · Headliner 8 p.m. · Third & Red Cross Sts.",act:"Ellie Morgan & Big Reputation / Shaina Marie & The Whiskey Crossroads Band",genre:"Taylor Swift tribute",cost:"Free"},
+  {date:"2026-07-10",dateDisplay:"Fri Jul 10",county:"New Hanover",venue:"Blakeslee AFR Concert Series",venueMeta:"6 p.m. Fridays · Kure Beach · Cape Fear River views · Food trucks",act:"The Faux King Band",genre:"",cost:"Free"},
+  {date:"2026-07-10",dateDisplay:"Fri Jul 10",county:"Brunswick",venue:"Oak Island 'Bands by the Beach'",venueMeta:"6:30–8:30 p.m. Fridays · Middleton Park Amphitheater",act:"The Entertainers",genre:"",cost:"Free"},
+  {date:"2026-07-10",dateDisplay:"Fri Jul 10",county:"Brunswick",venue:"Ocean Isle Beach Summer Concerts",venueMeta:"6:30 p.m. Fridays · Town Center Park, 11 E. Second St., OIB",act:"Rivermist",genre:"",cost:"Free"},
+  {date:"2026-07-11",dateDisplay:"Sat Jul 11",county:"New Hanover",venue:"The Sandspur",venueMeta:"7 p.m. most Saturdays · Carolina Beach backyard venue",act:"Kit McCay",genre:"",cost:"Varies"},
+  {date:"2026-07-12",dateDisplay:"Sun Jul 12",county:"Brunswick",venue:"Holden Beach Concert Series",venueMeta:"6:30–8 p.m. Sundays · Bridgeview Park",act:"The Band of Oz",genre:"Beach",cost:"Free"},
+  {date:"2026-07-13",dateDisplay:"Jul 13",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Wilco",genre:"",cost:"Ticketed"},
+  {date:"2026-07-14",dateDisplay:"Jul 14",county:"New Hanover",venue:"Live Oak Bank Pavilion",venueMeta:"7,200-seat · Live Nation · Tickets required",act:"Coral Reefer Band",genre:"",cost:"Ticketed"},
+  {date:"2026-07-15",dateDisplay:"Jul 15",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Umphrey's McGee",genre:"",cost:"Ticketed"},
+  {date:"2026-07-15",dateDisplay:"Wed Jul 15",county:"Brunswick",venue:"Sunset Beach 'Sound Waves'",venueMeta:"6–8 p.m. Wednesdays · Sunset Beach Town Park",act:"Band on Fire",genre:"",cost:"Free"},
+  {date:"2026-07-16",dateDisplay:"Jul 16",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Band of Horses, Dinosaur Jr.",genre:"",cost:"Ticketed"},
+  {date:"2026-07-16",dateDisplay:"Jul 16",county:"New Hanover",venue:"Live Oak Bank Pavilion",venueMeta:"7,200-seat · Live Nation · Tickets required",act:"Dierks Bentley",genre:"",cost:"Ticketed"},
+  {date:"2026-07-16",dateDisplay:"Thu Jul 16",county:"New Hanover",venue:"Carolina Beach Boardwalk Blast",venueMeta:"6:30–9:30 p.m. Thu (some Fri) · Carolina Beach Boardwalk · Fireworks 9 p.m.",act:"reSoul",genre:"Dance, rock, country",cost:"Free"},
+  {date:"2026-07-16",dateDisplay:"Thu Jul 16",county:"New Hanover",venue:"Ocean Grill & Tiki Bar",venueMeta:"7–9 p.m. Thursdays · Carolina Beach · Former Center Pier",act:"Birdwell Beat",genre:"Surf",cost:"Free"},
+  {date:"2026-07-16",dateDisplay:"Thu Jul 16",county:"New Hanover",venue:"WECT Sounds of Summer",venueMeta:"6–8 p.m. Thursdays · Wrightsville Beach Park · No alcohol",act:"Jack Jack 180",genre:"Rock, pop",cost:"Free"},
+  {date:"2026-07-16",dateDisplay:"Thu Jul 16",county:"Brunswick",venue:"Shallotte Summer Concert Series",venueMeta:"7–9 p.m. Thursdays · Mulberry Park, Shallotte",act:"The Fabulous Fish Heads",genre:"",cost:"Varies"},
+  {date:"2026-07-16",dateDisplay:"Thu Jul 16",county:"Brunswick",venue:"Southport Concert Series",venueMeta:"6–8 p.m. Thursdays · Franklin Square Park downtown",act:"Rusty Bones of Southport",genre:"Country, rock",cost:"Free"},
+  {date:"2026-07-17",dateDisplay:"Fri Jul 17",county:"New Hanover",venue:"Free Concert Friday – Eagles' Dare",venueMeta:"Gates 5 p.m. · Opener 6:30 · Headliner 8 p.m. · Third & Red Cross Sts.",act:"Deep 6 / Adam Evans",genre:"Pearl Jam / Temple of the Dog tributes",cost:"Free"},
+  {date:"2026-07-17",dateDisplay:"Fri Jul 17",county:"Brunswick",venue:"Oak Island 'Bands by the Beach'",venueMeta:"6:30–8:30 p.m. Fridays · Middleton Park Amphitheater",act:"Chocolate Chip & Co.",genre:"",cost:"Free"},
+  {date:"2026-07-17",dateDisplay:"Fri Jul 17",county:"Brunswick",venue:"Ocean Isle Beach Summer Concerts",venueMeta:"6:30 p.m. Fridays · Town Center Park, 11 E. Second St., OIB",act:"Blackwater Band",genre:"",cost:"Free"},
+  {date:"2026-07-18",dateDisplay:"Jul 18",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Buffalo Traffic Jam",genre:"",cost:"Ticketed"},
+  {date:"2026-07-18",dateDisplay:"Sat Jul 18",county:"New Hanover",venue:"The Sandspur",venueMeta:"7 p.m. most Saturdays · Carolina Beach backyard venue",act:"Sean Thomas Gerard",genre:"Indie rock",cost:"Varies"},
+  {date:"2026-07-19",dateDisplay:"Sun Jul 19",county:"New Hanover",venue:"Kure Beach Boogie in the Park",venueMeta:"5–7 p.m. Sundays · Oceanfront Park, 105 Atlantic Ave., Kure Beach",act:"Dickey Hazel",genre:"Country, rock",cost:"Free"},
+  {date:"2026-07-19",dateDisplay:"Sun Jul 19",county:"Brunswick",venue:"Holden Beach Concert Series",venueMeta:"6:30–8 p.m. Sundays · Bridgeview Park",act:"Too Much Sylvia",genre:"Beach",cost:"Free"},
+  {date:"2026-07-21",dateDisplay:"Tue Jul 21",county:"Brunswick",venue:"Calabash Summer Concert Series",venueMeta:"6–8:30 p.m. Tuesdays · Calabash Town Park",act:"The Embers feat. Craig Woolard",genre:"",cost:"Free"},
+  {date:"2026-07-22",dateDisplay:"Jul 22",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Rhiannon Giddens",genre:"",cost:"Ticketed"},
+  {date:"2026-07-22",dateDisplay:"Wed Jul 22",county:"Brunswick",venue:"Sunset Beach 'Sound Waves'",venueMeta:"6–8 p.m. Wednesdays · Sunset Beach Town Park",act:"Too Much Sylvia",genre:"",cost:"Free"},
+  {date:"2026-07-23",dateDisplay:"Jul 23",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Little Stranger",genre:"",cost:"Ticketed"},
+  {date:"2026-07-23",dateDisplay:"Thu Jul 23",county:"New Hanover",venue:"Carolina Beach Boardwalk Blast",venueMeta:"6:30–9:30 p.m. Thu (some Fri) · Carolina Beach Boardwalk · Fireworks 9 p.m.",act:"Port City Shakedown",genre:"Dance, party",cost:"Free"},
+  {date:"2026-07-23",dateDisplay:"Thu Jul 23",county:"New Hanover",venue:"Ocean Grill & Tiki Bar",venueMeta:"7–9 p.m. Thursdays · Carolina Beach · Former Center Pier",act:"The Stones",genre:"Ween tribute",cost:"Free"},
+  {date:"2026-07-23",dateDisplay:"Thu Jul 23",county:"New Hanover",venue:"WECT Sounds of Summer",venueMeta:"6–8 p.m. Thursdays · Wrightsville Beach Park · No alcohol",act:"The Cruise Brothers Band",genre:"Beach, country",cost:"Free"},
+  {date:"2026-07-23",dateDisplay:"Thu Jul 23",county:"Brunswick",venue:"Shallotte Summer Concert Series",venueMeta:"7–9 p.m. Thursdays · Mulberry Park, Shallotte",act:"Special Occasion Band",genre:"",cost:"Varies"},
+  {date:"2026-07-23",dateDisplay:"Thu Jul 23",county:"Brunswick",venue:"Southport Concert Series",venueMeta:"6–8 p.m. Thursdays · Franklin Square Park downtown",act:"Hodnett Family Band",genre:"Bluegrass",cost:"Free"},
+  {date:"2026-07-24",dateDisplay:"Fri Jul 24",county:"New Hanover",venue:"Free Concert Friday – Eagles' Dare",venueMeta:"Gates 5 p.m. · Opener 6:30 · Headliner 8 p.m. · Third & Red Cross Sts.",act:"Turtle Smash / The Dirty Little Rejects",genre:"MCR / All-American Rejects tributes",cost:"Free"},
+  {date:"2026-07-24",dateDisplay:"Fri Jul 24",county:"New Hanover",venue:"Blakeslee AFR Concert Series",venueMeta:"6 p.m. Fridays · Kure Beach · Cape Fear River views · Food trucks",act:"Petty Mac Revue",genre:"Tom Petty/Fleetwood Mac tribute",cost:"Free"},
+  {date:"2026-07-24",dateDisplay:"Fri Jul 24",county:"Brunswick",venue:"Oak Island 'Bands by the Beach'",venueMeta:"6:30–8:30 p.m. Fridays · Middleton Park Amphitheater",act:"Rivermist",genre:"",cost:"Free"},
+  {date:"2026-07-24",dateDisplay:"Fri Jul 24",county:"Brunswick",venue:"Ocean Isle Beach Summer Concerts",venueMeta:"6:30 p.m. Fridays · Town Center Park, 11 E. Second St., OIB",act:"The Main Event",genre:"",cost:"Free"},
+  {date:"2026-07-24",dateDisplay:"Fri Jul 24",county:"Pender",venue:"Meet Me At Sound – Surf City",venueMeta:"7–9 p.m. · Soundside Park · Food trucks & local beer",act:"Scotty Stringz",genre:"",cost:"Free"},
+  {date:"2026-07-25",dateDisplay:"Sat Jul 25",county:"New Hanover",venue:"The Sandspur",venueMeta:"7 p.m. most Saturdays · Carolina Beach backyard venue",act:"Zach Aaron and Wes Sayer",genre:"",cost:"Varies"},
+  {date:"2026-07-26",dateDisplay:"Jul 26–27",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Jesse Wells",genre:"",cost:"Ticketed"},
+  {date:"2026-07-26",dateDisplay:"Sun Jul 26",county:"Brunswick",venue:"Holden Beach Concert Series",venueMeta:"6:30–8 p.m. Sundays · Bridgeview Park",act:"Blackwater Band",genre:"",cost:"Free"},
+  {date:"2026-07-28",dateDisplay:"Tue Jul 28",county:"Brunswick",venue:"Calabash Summer Concert Series",venueMeta:"6–8:30 p.m. Tuesdays · Calabash Town Park",act:"Brunswick Big Band",genre:"",cost:"Free"},
+  {date:"2026-07-28",dateDisplay:"Tue Jul 28",county:"Pender",venue:"Topsail Sounds Concert Series",venueMeta:"6:30–8:30 p.m. Tuesdays · Topsail Beach Town Center",act:"Fusion Blue",genre:"",cost:"Free"},
+  {date:"2026-07-29",dateDisplay:"Jul 29",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Congress the Band",genre:"",cost:"Ticketed"},
+  {date:"2026-07-29",dateDisplay:"Jul 29",county:"New Hanover",venue:"Live Oak Bank Pavilion",venueMeta:"7,200-seat · Live Nation · Tickets required",act:"Bob Dylan",genre:"",cost:"Ticketed"},
+  {date:"2026-07-29",dateDisplay:"Wed Jul 29",county:"Brunswick",venue:"Sunset Beach 'Sound Waves'",venueMeta:"6–8 p.m. Wednesdays · Sunset Beach Town Park",act:"Unknown Artist",genre:"",cost:"Free"},
+  {date:"2026-07-30",dateDisplay:"Jul 30",county:"New Hanover",venue:"Live Oak Bank Pavilion",venueMeta:"7,200-seat · Live Nation · Tickets required",act:"O.A.R.",genre:"",cost:"Ticketed"},
+  {date:"2026-07-30",dateDisplay:"Thu Jul 30",county:"New Hanover",venue:"Carolina Beach Boardwalk Blast",venueMeta:"6:30–9:30 p.m. Thu (some Fri) · Carolina Beach Boardwalk · Fireworks 9 p.m.",act:"Machine Gun Band",genre:"Rock covers",cost:"Free"},
+  {date:"2026-07-30",dateDisplay:"Thu Jul 30",county:"New Hanover",venue:"Ocean Grill & Tiki Bar",venueMeta:"7–9 p.m. Thursdays · Carolina Beach · Former Center Pier",act:"The Fontanelles",genre:"Roots",cost:"Free"},
+  {date:"2026-07-30",dateDisplay:"Thu Jul 30",county:"New Hanover",venue:"WECT Sounds of Summer",venueMeta:"6–8 p.m. Thursdays · Wrightsville Beach Park · No alcohol",act:"Port City Shakedown",genre:"R&B, soul",cost:"Free"},
+  {date:"2026-07-30",dateDisplay:"Thu Jul 30",county:"Brunswick",venue:"Shallotte Summer Concert Series",venueMeta:"7–9 p.m. Thursdays · Mulberry Park, Shallotte",act:"Band of Oz",genre:"",cost:"Varies"},
+  {date:"2026-07-30",dateDisplay:"Thu Jul 30",county:"Brunswick",venue:"Southport Concert Series",venueMeta:"6–8 p.m. Thursdays · Franklin Square Park downtown",act:"Bacon Grease",genre:"Variety",cost:"Free"},
+  {date:"2026-07-31",dateDisplay:"Fri Jul 31",county:"New Hanover",venue:"Free Concert Friday – Eagles' Dare",venueMeta:"Gates 5 p.m. · Opener 6:30 · Headliner 8 p.m. · Third & Red Cross Sts.",act:"Emo Karaoke w/ Live Band",genre:"",cost:"Free"},
+  {date:"2026-07-31",dateDisplay:"Fri Jul 31",county:"Brunswick",venue:"Oak Island 'Bands by the Beach'",venueMeta:"6:30–8:30 p.m. Fridays · Middleton Park Amphitheater",act:"Crystal & Aria",genre:"",cost:"Free"},
+  {date:"2026-07-31",dateDisplay:"Fri Jul 31",county:"Brunswick",venue:"Ocean Isle Beach Summer Concerts",venueMeta:"6:30 p.m. Fridays · Town Center Park, 11 E. Second St., OIB",act:"Jam Biscuit",genre:"",cost:"Free"},
+  {date:"2026-08-01",dateDisplay:"Sat Aug 1",county:"New Hanover",venue:"The Sandspur",venueMeta:"7 p.m. most Saturdays · Carolina Beach backyard venue",act:"One Hit Blunder",genre:"",cost:"Varies"},
+  {date:"2026-08-02",dateDisplay:"Sun Aug 2",county:"New Hanover",venue:"Kure Beach Boogie in the Park",venueMeta:"5–7 p.m. Sundays · Oceanfront Park, 105 Atlantic Ave., Kure Beach",act:"Gary Lowder and Smokin' Hot",genre:"Beach, R&B",cost:"Free"},
+  {date:"2026-08-02",dateDisplay:"Sun Aug 2",county:"Brunswick",venue:"Holden Beach Concert Series",venueMeta:"6:30–8 p.m. Sundays · Bridgeview Park",act:"The Sand Band",genre:"",cost:"Free"},
+  {date:"2026-08-04",dateDisplay:"Tue Aug 4",county:"Brunswick",venue:"Calabash Summer Concert Series",venueMeta:"6–8:30 p.m. Tuesdays · Calabash Town Park",act:"Chocolate Chip & Co.",genre:"Soul, R&B",cost:"Free"},
+  {date:"2026-08-05",dateDisplay:"Wed Aug 5",county:"Brunswick",venue:"Sunset Beach 'Sound Waves'",venueMeta:"6–8 p.m. Wednesdays · Sunset Beach Town Park",act:"North Tower",genre:"",cost:"Free"},
+  {date:"2026-08-06",dateDisplay:"Thu Aug 6",county:"New Hanover",venue:"Carolina Beach Boardwalk Blast",venueMeta:"6:30–9:30 p.m. Thu (some Fri) · Carolina Beach Boardwalk · Fireworks 9 p.m.",act:"Oc3ans",genre:"Rock, soul, hip-hop",cost:"Free"},
+  {date:"2026-08-06",dateDisplay:"Thu Aug 6",county:"New Hanover",venue:"Ocean Grill & Tiki Bar",venueMeta:"7–9 p.m. Thursdays · Carolina Beach · Former Center Pier",act:"Summer Set / Sean Thomas Gerard",genre:"Indie",cost:"Free"},
+  {date:"2026-08-06",dateDisplay:"Thu Aug 6",county:"Brunswick",venue:"Shallotte Summer Concert Series",venueMeta:"7–9 p.m. Thursdays · Mulberry Park, Shallotte",act:"Julio & The Saltines",genre:"",cost:"Varies"},
+  {date:"2026-08-06",dateDisplay:"Thu Aug 6",county:"Brunswick",venue:"Southport Concert Series",venueMeta:"6–8 p.m. Thursdays · Franklin Square Park downtown",act:"Burning Bridges",genre:"Jazz",cost:"Free"},
+  {date:"2026-08-07",dateDisplay:"Aug 7",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"The Wallflowers",genre:"",cost:"Ticketed"},
+  {date:"2026-08-07",dateDisplay:"Fri Aug 7",county:"New Hanover",venue:"Airlie Gardens Concert Series",venueMeta:"6–8 p.m. Fridays · Parking at NE Library w/ free shuttle",act:"TripleWide",genre:"Jazz, blues, funk",cost:"$10/$3 kids"},
+  {date:"2026-08-07",dateDisplay:"Fri Aug 7",county:"Brunswick",venue:"Oak Island 'Bands by the Beach'",venueMeta:"6:30–8:30 p.m. Fridays · Middleton Park Amphitheater",act:"I-42 Band",genre:"",cost:"Free"},
+  {date:"2026-08-07",dateDisplay:"Fri Aug 7",county:"Brunswick",venue:"Ocean Isle Beach Summer Concerts",venueMeta:"6:30 p.m. Fridays · Town Center Park, 11 E. Second St., OIB",act:"Special Occasion Band",genre:"",cost:"Free"},
+  {date:"2026-08-08",dateDisplay:"Sat Aug 8",county:"New Hanover",venue:"The Sandspur",venueMeta:"7 p.m. most Saturdays · Carolina Beach backyard venue",act:"Low Land String Band",genre:"",cost:"Varies"},
+  {date:"2026-08-09",dateDisplay:"Sun Aug 9",county:"Brunswick",venue:"Holden Beach Concert Series",venueMeta:"6:30–8 p.m. Sundays · Bridgeview Park",act:"North Tower",genre:"",cost:"Free"},
+  {date:"2026-08-12",dateDisplay:"Wed Aug 12",county:"New Hanover",venue:"Jazz at the Mansion",venueMeta:"6:30 p.m. 2nd Wednesdays · Bellamy Mansion · Tickets at door 6 p.m.",act:"FROG Project",genre:"Jazz",cost:"$25/$20/$15"},
+  {date:"2026-08-12",dateDisplay:"Wed Aug 12",county:"Brunswick",venue:"Sunset Beach 'Sound Waves'",venueMeta:"6–8 p.m. Wednesdays · Sunset Beach Town Park",act:"Pushh",genre:"",cost:"Free"},
+  {date:"2026-08-13",dateDisplay:"Thu Aug 13",county:"New Hanover",venue:"Carolina Beach Boardwalk Blast",venueMeta:"6:30–9:30 p.m. Thu (some Fri) · Carolina Beach Boardwalk · Fireworks 9 p.m.",act:"The Main Event",genre:"Beach, rock",cost:"Free"},
+  {date:"2026-08-13",dateDisplay:"Thu Aug 13",county:"New Hanover",venue:"Ocean Grill & Tiki Bar",venueMeta:"7–9 p.m. Thursdays · Carolina Beach · Former Center Pier",act:"The Dew Drops",genre:"Country",cost:"Free"},
+  {date:"2026-08-13",dateDisplay:"Thu Aug 13",county:"Brunswick",venue:"Shallotte Summer Concert Series",venueMeta:"7–9 p.m. Thursdays · Mulberry Park, Shallotte",act:"Jack Jack 180",genre:"",cost:"Varies"},
+  {date:"2026-08-13",dateDisplay:"Thu Aug 13",county:"Brunswick",venue:"Southport Concert Series",venueMeta:"6–8 p.m. Thursdays · Franklin Square Park downtown",act:"Latitude Adjustment",genre:"Covers",cost:"Free"},
+  {date:"2026-08-14",dateDisplay:"Fri Aug 14",county:"New Hanover",venue:"Blakeslee AFR Concert Series",venueMeta:"6 p.m. Fridays · Kure Beach · Cape Fear River views · Food trucks",act:"Joe Kopple & Wild East Band",genre:"",cost:"Free"},
+  {date:"2026-08-14",dateDisplay:"Fri Aug 14",county:"Brunswick",venue:"Oak Island 'Bands by the Beach'",venueMeta:"6:30–8:30 p.m. Fridays · Middleton Park Amphitheater",act:"52nd Street Band",genre:"",cost:"Free"},
+  {date:"2026-08-14",dateDisplay:"Fri Aug 14",county:"Brunswick",venue:"Ocean Isle Beach Summer Concerts",venueMeta:"6:30 p.m. Fridays · Town Center Park, 11 E. Second St., OIB",act:"The Embers feat. Craig Woolard",genre:"",cost:"Free"},
+  {date:"2026-08-15",dateDisplay:"Sat Aug 15",county:"New Hanover",venue:"The Sandspur",venueMeta:"7 p.m. most Saturdays · Carolina Beach backyard venue",act:"Blase",genre:"Indie rock",cost:"Varies"},
+  {date:"2026-08-16",dateDisplay:"Aug 16",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Robert Earl Keen",genre:"",cost:"Ticketed"},
+  {date:"2026-08-16",dateDisplay:"Sun Aug 16",county:"New Hanover",venue:"Kure Beach Boogie in the Park",venueMeta:"5–7 p.m. Sundays · Oceanfront Park, 105 Atlantic Ave., Kure Beach",act:"Southern Trouble",genre:"Country, rock",cost:"Free"},
+  {date:"2026-08-16",dateDisplay:"Sun Aug 16",county:"Brunswick",venue:"Holden Beach Concert Series",venueMeta:"6:30–8 p.m. Sundays · Bridgeview Park",act:"Continental Divide",genre:"",cost:"Free"},
+  {date:"2026-08-19",dateDisplay:"Wed Aug 19",county:"Brunswick",venue:"Sunset Beach 'Sound Waves'",venueMeta:"6–8 p.m. Wednesdays · Sunset Beach Town Park",act:"Pink Slips",genre:"",cost:"Free"},
+  {date:"2026-08-20",dateDisplay:"Aug 20",county:"New Hanover",venue:"Live Oak Bank Pavilion",venueMeta:"7,200-seat · Live Nation · Tickets required",act:"Slightly Stoopid",genre:"",cost:"Ticketed"},
+  {date:"2026-08-20",dateDisplay:"Thu Aug 20",county:"New Hanover",venue:"Carolina Beach Boardwalk Blast",venueMeta:"6:30–9:30 p.m. Thu (some Fri) · Carolina Beach Boardwalk · Fireworks 9 p.m.",act:"Frank Grant & The Feelin'",genre:"R&B",cost:"Free"},
+  {date:"2026-08-20",dateDisplay:"Thu Aug 20",county:"New Hanover",venue:"Ocean Grill & Tiki Bar",venueMeta:"7–9 p.m. Thursdays · Carolina Beach · Former Center Pier",act:"Charles Latham and the Borrowed Band",genre:"Indie country",cost:"Free"},
+  {date:"2026-08-20",dateDisplay:"Thu Aug 20",county:"Brunswick",venue:"Shallotte Summer Concert Series",venueMeta:"7–9 p.m. Thursdays · Mulberry Park, Shallotte",act:"Too Much Sylvia",genre:"",cost:"Varies"},
+  {date:"2026-08-20",dateDisplay:"Thu Aug 20",county:"Brunswick",venue:"Southport Concert Series",venueMeta:"6–8 p.m. Thursdays · Franklin Square Park downtown",act:"The Doorsmen",genre:"Rock",cost:"Free"},
+  {date:"2026-08-21",dateDisplay:"Fri Aug 21",county:"New Hanover",venue:"Airlie Gardens Concert Series",venueMeta:"6–8 p.m. Fridays · Parking at NE Library w/ free shuttle",act:"No Regretz",genre:"Blues, rock",cost:"$10/$3 kids"},
+  {date:"2026-08-21",dateDisplay:"Fri Aug 21",county:"Brunswick",venue:"Oak Island 'Bands by the Beach'",venueMeta:"6:30–8:30 p.m. Fridays · Middleton Park Amphitheater",act:"Hoods Creek",genre:"",cost:"Free"},
+  {date:"2026-08-21",dateDisplay:"Fri Aug 21",county:"Brunswick",venue:"Ocean Isle Beach Summer Concerts",venueMeta:"6:30 p.m. Fridays · Town Center Park, 11 E. Second St., OIB",act:"Uptown Easy",genre:"",cost:"Free"},
+  {date:"2026-08-22",dateDisplay:"Sat Aug 22",county:"New Hanover",venue:"The Sandspur",venueMeta:"7 p.m. most Saturdays · Carolina Beach backyard venue",act:"Phantom Playboys",genre:"Rockabilly",cost:"Varies"},
+  {date:"2026-08-23",dateDisplay:"Sun Aug 23",county:"Brunswick",venue:"Holden Beach Concert Series",venueMeta:"6:30–8 p.m. Sundays · Bridgeview Park",act:"I-42",genre:"",cost:"Free"},
+  {date:"2026-08-25",dateDisplay:"Tue Aug 25",county:"Pender",venue:"Topsail Sounds Concert Series",venueMeta:"6:30–8:30 p.m. Tuesdays · Topsail Beach Town Center",act:"Bad Bob's Grill",genre:"",cost:"Free"},
+  {date:"2026-08-26",dateDisplay:"Wed Aug 26",county:"Brunswick",venue:"Sunset Beach 'Sound Waves'",venueMeta:"6–8 p.m. Wednesdays · Sunset Beach Town Park",act:"Whitewing Dove",genre:"",cost:"Free"},
+  {date:"2026-08-27",dateDisplay:"Thu Aug 27",county:"New Hanover",venue:"Carolina Beach Boardwalk Blast",venueMeta:"6:30–9:30 p.m. Thu (some Fri) · Carolina Beach Boardwalk · Fireworks 9 p.m.",act:"Bart Lattimore",genre:"Country, rock",cost:"Free"},
+  {date:"2026-08-27",dateDisplay:"Thu Aug 27",county:"New Hanover",venue:"Ocean Grill & Tiki Bar",venueMeta:"7–9 p.m. Thursdays · Carolina Beach · Former Center Pier",act:"Glow in the Dark Scars / Sonic Blooms",genre:"Indie",cost:"Free"},
+  {date:"2026-08-27",dateDisplay:"Thu Aug 27",county:"Brunswick",venue:"Shallotte Summer Concert Series",venueMeta:"7–9 p.m. Thursdays · Mulberry Park, Shallotte",act:"Jebb Mac Band",genre:"",cost:"Varies"},
+  {date:"2026-08-27",dateDisplay:"Thu Aug 27",county:"Brunswick",venue:"Southport Concert Series",venueMeta:"6–8 p.m. Thursdays · Franklin Square Park downtown",act:"Honey & Bones",genre:"Country",cost:"Free"},
+  {date:"2026-08-28",dateDisplay:"Fri Aug 28",county:"New Hanover",venue:"Blakeslee AFR Concert Series",venueMeta:"6 p.m. Fridays · Kure Beach · Cape Fear River views · Food trucks",act:"Kenny Reeves & Trainwreck",genre:"",cost:"Free"},
+  {date:"2026-08-28",dateDisplay:"Fri Aug 28",county:"Brunswick",venue:"Oak Island 'Bands by the Beach'",venueMeta:"6:30–8:30 p.m. Fridays · Middleton Park Amphitheater",act:"The Conspiracy",genre:"",cost:"Free"},
+  {date:"2026-08-28",dateDisplay:"Fri Aug 28",county:"Brunswick",venue:"Ocean Isle Beach Summer Concerts",venueMeta:"6:30 p.m. Fridays · Town Center Park, 11 E. Second St., OIB",act:"Julio & the Saltines",genre:"",cost:"Free"},
+  {date:"2026-08-28",dateDisplay:"Fri Aug 28",county:"Pender",venue:"Meet Me At Sound – Surf City",venueMeta:"7–9 p.m. · Soundside Park · Food trucks & local beer",act:"Carl Newton's Review",genre:"R&B, soul",cost:"Free"},
+  {date:"2026-08-29",dateDisplay:"Aug 29",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Tell Me Lies",genre:"Fleetwood Mac tribute",cost:"Ticketed"},
+  {date:"2026-08-29",dateDisplay:"Sat Aug 29",county:"New Hanover",venue:"The Sandspur",venueMeta:"7 p.m. most Saturdays · Carolina Beach backyard venue",act:"The Sardines",genre:"Rock, pop",cost:"Varies"},
+  {date:"2026-08-30",dateDisplay:"Sun Aug 30",county:"Brunswick",venue:"Holden Beach Concert Series",venueMeta:"6:30–8 p.m. Sundays · Bridgeview Park",act:"The Main Event",genre:"",cost:"Free"},
+  {date:"2026-09-02",dateDisplay:"Wed Sep 2",county:"Brunswick",venue:"Sunset Beach 'Sound Waves'",venueMeta:"6–8 p.m. Wednesdays · Sunset Beach Town Park",act:"Julio & The Saltines",genre:"",cost:"Free"},
+  {date:"2026-09-03",dateDisplay:"Thu Sep 3",county:"Brunswick",venue:"Shallotte Summer Concert Series",venueMeta:"7–9 p.m. Thursdays · Mulberry Park, Shallotte",act:"North Tower",genre:"",cost:"Varies"},
+  {date:"2026-09-03",dateDisplay:"Thu Sep 3",county:"Brunswick",venue:"Southport Concert Series",venueMeta:"6–8 p.m. Thursdays · Franklin Square Park downtown",act:"Salt Road",genre:"Blues",cost:"Free"},
+  {date:"2026-09-04",dateDisplay:"Fri Sep 4",county:"New Hanover",venue:"Airlie Gardens Concert Series",venueMeta:"6–8 p.m. Fridays · Parking at NE Library w/ free shuttle",act:"Bibis Ellison",genre:"Pop, rock covers",cost:"$10/$3 kids"},
+  {date:"2026-09-04",dateDisplay:"Fri Sep 4",county:"New Hanover",venue:"Carolina Beach Boardwalk Blast",venueMeta:"6:30–9:30 p.m. Thu (some Fri) · Carolina Beach Boardwalk · Fireworks 9 p.m.",act:"Too Much Sylvia",genre:"Beach",cost:"Free"},
+  {date:"2026-09-05",dateDisplay:"Sat Sep 5",county:"New Hanover",venue:"The Sandspur",venueMeta:"7 p.m. most Saturdays · Carolina Beach backyard venue",act:"Illanoize",genre:"Hip-hop",cost:"Varies"},
+  {date:"2026-09-06",dateDisplay:"Sun Sep 6",county:"Brunswick",venue:"Holden Beach Concert Series",venueMeta:"6:30–8 p.m. Sundays · Bridgeview Park",act:"Chairmen of the Board",genre:"Beach",cost:"Free"},
+  {date:"2026-09-06",dateDisplay:"Sun Sep 6",county:"Brunswick",venue:"Ocean Isle Beach Summer Concerts",venueMeta:"6:30 p.m. Fridays · Town Center Park, 11 E. Second St., OIB",act:"The Extraordinaires",genre:"",cost:"Free"},
+  {date:"2026-09-09",dateDisplay:"Wed Sep 9",county:"New Hanover",venue:"Jazz at the Mansion",venueMeta:"6:30 p.m. 2nd Wednesdays · Bellamy Mansion · Tickets at door 6 p.m.",act:"Burning Bridges",genre:"Jazz",cost:"$25/$20/$15"},
+  {date:"2026-09-10",dateDisplay:"Thu Sep 10",county:"Brunswick",venue:"Shallotte Summer Concert Series",venueMeta:"7–9 p.m. Thursdays · Mulberry Park, Shallotte",act:"The Extraordinaires",genre:"",cost:"Varies"},
+  {date:"2026-09-11",dateDisplay:"Fri Sep 11",county:"New Hanover",venue:"Blakeslee AFR Concert Series",venueMeta:"6 p.m. Fridays · Kure Beach · Cape Fear River views · Food trucks",act:"John Hussman Trio",genre:"",cost:"Free"},
+  {date:"2026-09-12",dateDisplay:"Sep 12",county:"New Hanover",venue:"Live Oak Bank Pavilion",venueMeta:"7,200-seat · Live Nation · Tickets required",act:"Koe Wetzel",genre:"",cost:"Ticketed"},
+  {date:"2026-09-12",dateDisplay:"Sat Sep 12",county:"New Hanover",venue:"The Sandspur",venueMeta:"7 p.m. most Saturdays · Carolina Beach backyard venue",act:"Jack the Radio",genre:"",cost:"Varies"},
+  {date:"2026-09-15",dateDisplay:"Sep 15",county:"New Hanover",venue:"Live Oak Bank Pavilion",venueMeta:"7,200-seat · Live Nation · Tickets required",act:"James Taylor",genre:"",cost:"Ticketed"},
+  {date:"2026-09-18",dateDisplay:"Sep 18",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"ZZ Top",genre:"",cost:"Ticketed"},
+  {date:"2026-09-19",dateDisplay:"Sat Sep 19",county:"New Hanover",venue:"The Sandspur",venueMeta:"7 p.m. most Saturdays · Carolina Beach backyard venue",act:"Ditch Kitty",genre:"Rock covers",cost:"Varies"},
+  {date:"2026-09-20",dateDisplay:"Sep 20",county:"New Hanover",venue:"Live Oak Bank Pavilion",venueMeta:"7,200-seat · Live Nation · Tickets required",act:"Foreigner",genre:"",cost:"Ticketed"},
+  {date:"2026-09-20",dateDisplay:"Sun Sep 20",county:"New Hanover",venue:"Kure Beach Boogie in the Park",venueMeta:"5–7 p.m. Sundays · Oceanfront Park, 105 Atlantic Ave., Kure Beach",act:"Carl Newton's Review",genre:"Soul, R&B",cost:"Free"},
+  {date:"2026-09-21",dateDisplay:"Sep 21",county:"New Hanover",venue:"Live Oak Bank Pavilion",venueMeta:"7,200-seat · Live Nation · Tickets required",act:"Charley Crockett",genre:"",cost:"Ticketed"},
+  {date:"2026-09-25",dateDisplay:"Fri Sep 25",county:"New Hanover",venue:"Blakeslee AFR Concert Series",venueMeta:"6 p.m. Fridays · Kure Beach · Cape Fear River views · Food trucks",act:"The Hatch Brothers",genre:"Rock",cost:"Free"},
+  {date:"2026-10-04",dateDisplay:"Sun Oct 4",county:"New Hanover",venue:"Kure Beach Boogie in the Park",venueMeta:"5–7 p.m. Sundays · Oceanfront Park, 105 Atlantic Ave., Kure Beach",act:"The Cruise Brothers",genre:"Beach, country",cost:"Free"},
+  {date:"2026-10-06",dateDisplay:"Oct 6",county:"New Hanover",venue:"Live Oak Bank Pavilion",venueMeta:"7,200-seat · Live Nation · Tickets required",act:"The Doobie Brothers",genre:"",cost:"Ticketed"},
+  {date:"2026-10-08",dateDisplay:"Oct 8",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"Trampled By Turtles",genre:"",cost:"Ticketed"},
+  {date:"2026-10-16",dateDisplay:"Oct 16",county:"New Hanover",venue:"Live Oak Bank Pavilion",venueMeta:"7,200-seat · Live Nation · Tickets required",act:"Ty Myers",genre:"",cost:"Ticketed"},
+  {date:"2026-10-18",dateDisplay:"Sun Oct 18",county:"New Hanover",venue:"Kure Beach Boogie in the Park",venueMeta:"5–7 p.m. Sundays · Oceanfront Park, 105 Atlantic Ave., Kure Beach",act:"Brown Dirt Cowboys",genre:"Rock, pop",cost:"Free"},
+  {date:"2026-10-21",dateDisplay:"Oct 21",county:"New Hanover",venue:"Greenfield Lake Amphitheater",venueMeta:"1,400-seat · Live Nation · Tickets required",act:"The Hip Abduction",genre:"",cost:"Ticketed"},
+];
+
+let currentSort = {col:'date', dir:'asc'};
+
+function countyBadge(county) {
+  if (county === 'New Hanover') return '<span class="badge badge-nh">New Hanover</span>';
+  if (county === 'Brunswick') return '<span class="badge badge-br">Brunswick</span>';
+  return '<span class="badge badge-pe">Pender</span>';
+}
+
+function costDisplay(cost) {
+  if (cost === 'Free') return '<span class="free">Free</span>';
+  if (cost === 'Ticketed') return '<span class="ticketed">Ticketed</span>';
+  return cost;
+}
+
+function render() {
+  const countyVal = document.getElementById('countyFilter').value;
+  const monthVal = document.getElementById('monthFilter').value;
+  const tbody = document.getElementById('tableBody');
+
+  let rows = [...concerts];
+  if (countyVal !== 'all') rows = rows.filter(r => r.county === countyVal);
+  if (monthVal !== 'all') rows = rows.filter(r => parseInt(r.date.split('-')[1]) === parseInt(monthVal));
+
+  rows.sort((a, b) => {
+    if (currentSort.col === 'county') {
+      const cv = a.county.localeCompare(b.county);
+      if (cv !== 0) return currentSort.dir === 'asc' ? cv : -cv;
+      return a.date.localeCompare(b.date);
+    }
+    const dv = a.date.localeCompare(b.date);
+    return currentSort.dir === 'asc' ? dv : -dv;
+  });
+
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td class="date-col">${r.dateDisplay}</td>
+      <td class="county-col">${countyBadge(r.county)}</td>
+      <td><span class="venue-name">${r.venue}</span><br><span class="venue-meta">${r.venueMeta}</span></td>
+      <td>${r.act}</td>
+      <td class="genre-col">${r.genre}</td>
+      <td class="cost-col">${costDisplay(r.cost)}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('countLabel').textContent = `${rows.length} shows`;
+  document.getElementById('noResults').style.display = rows.length === 0 ? 'block' : 'none';
+}
+
+function sortTable(th) {
+  const col = th.dataset.col;
+  if (currentSort.col === col) {
+    currentSort.dir = currentSort.dir === 'asc' ? 'desc' : 'asc';
+  } else {
+    currentSort = {col, dir:'asc'};
+  }
+  document.querySelectorAll('thead th').forEach(t => t.classList.remove('sorted-asc','sorted-desc'));
+  th.classList.add(currentSort.dir === 'asc' ? 'sorted-asc' : 'sorted-desc');
+  render();
+}
+
+function resetFilters() {
+  document.getElementById('countyFilter').value = 'all';
+  document.getElementById('monthFilter').value = 'all';
+  currentSort = {col:'date', dir:'asc'};
+  document.querySelectorAll('thead th').forEach(t => t.classList.remove('sorted-asc','sorted-desc'));
+  document.querySelector('th[data-col="date"]').classList.add('sorted-asc');
+  render();
+}
+
+document.getElementById('countyFilter').addEventListener('change', render);
+document.getElementById('monthFilter').addEventListener('change', render);
+
+document.querySelector('th[data-col="date"]').classList.add('sorted-asc');
+render();
+</script>
+</body>
+</html>
